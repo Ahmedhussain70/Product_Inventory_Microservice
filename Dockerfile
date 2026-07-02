@@ -89,9 +89,13 @@ COPY docker/php/www.conf    /usr/local/etc/php-fpm.d/www.conf
 RUN addgroup -g 1000 -S www \
     && adduser  -u 1000 -S www -G www
 
+# Create log directory required by php-fpm (slowlog, error_log, etc.)
+RUN mkdir -p /var/log/php-fpm
+
 # Set correct permissions
 RUN chown -R www:www /var/www/html/storage \
     && chown -R www:www /var/www/html/bootstrap/cache \
+    && chown -R www:www /var/log/php-fpm \
     && chmod -R 775      /var/www/html/storage \
     && chmod -R 775      /var/www/html/bootstrap/cache
 

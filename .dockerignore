@@ -16,7 +16,6 @@ bootstrap/cache/*.php
 .env.testing
 .env.example
 tests/
-docker/
 docker-compose*.yml
 Dockerfile
 README.md

@@ -157,6 +157,10 @@ cp .env.example .env
 ### 2. Start all services
 
 ```bash
+docker run --rm -v "$(pwd):/app" -w /app composer:2.7 update darkaonline/l5-swagger predis/predis --ignore-platform-reqs
+```
+
+```bash
 docker compose up -d --build
 ```
 

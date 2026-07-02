@@ -1,20 +1,20 @@
 <?php
 
-declare(strict_types=1);
+
 
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\IndexProductRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Requests\StockAdjustmentRequest;
 use App\Http\Resources\ProductResource;
 use App\Http\Resources\ProductCollection;
-use App\Http\Traits\ApiResponse;
+use App\Traits\ApiResponse;
 use App\Services\ProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Http\Request;
 
 /**
  * @OA\Info(
@@ -152,9 +152,9 @@ class ProductController extends Controller
      *     @OA\Response(response=429, description="Too Many Requests")
      * )
      */
-    public function index(IndexProductRequest $request): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $products = $this->productService->getAllProducts($request->validated());
+        $products = $this->productService->listProducts($request->only(['search', 'status', 'sort_by', 'sort_dir', 'per_page', 'page']));
 
         return $this->successResponse(
             new ProductCollection($products),
