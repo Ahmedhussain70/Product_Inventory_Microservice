@@ -1,0 +1,288 @@
+{
+    "info": {
+        "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "name": "Product Inventory Microservice API v1",
+        "description": "Complete Postman collection for the Product Inventory Microservice. Covers all endpoints: CRUD, stock adjustments, and low-stock monitoring.\n\n**Base URL**: `{{base_url}}/api/v1`\n\n**Rate Limit**: 60 requests/minute for standard routes, 10 requests/minute for stock adjustments.\n\nAll responses follow the envelope:\n```json\n{\n  \"success\": true,\n  \"message\": \"...\",\n  \"data\": {},\n  \"meta\": {}\n}\n```",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8080",
+            "type": "string"
+        },
+        {
+            "key": "product_id",
+            "value": "",
+            "type": "string",
+            "description": "Auto-populated by the 'Create Product' request"
+        }
+    ],
+    "item": [
+        {
+            "name": "Products",
+            "description": "Full CRUD operations for Products",
+            "item": [
+                {
+                    "name": "List Products",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products?page=1&per_page=15",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products"],
+                            "query": [
+                                { "key": "page",     "value": "1",       "description": "Page number" },
+                                { "key": "per_page", "value": "15",      "description": "Items per page (max 100)" },
+                                { "key": "search",   "value": "",        "description": "Search term (name or SKU)", "disabled": true },
+                                { "key": "status",   "value": "active",  "description": "Filter: active | inactive | discontinued", "disabled": true },
+                                { "key": "sort_by",  "value": "created_at", "description": "Sort field: name | price | stock_quantity | created_at", "disabled": true },
+                                { "key": "sort_dir", "value": "desc",    "description": "asc | desc", "disabled": true }
+                            ]
+                        },
+                        "description": "Returns a paginated, filterable list of products. Supports search by name or SKU, status filtering, sorting, and pagination."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get Product by ID",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/{{product_id}}",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "{{product_id}}"]
+                        },
+                        "description": "Retrieve a single product by its UUID. Returns 404 for non-existent or soft-deleted products."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Product",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    var json = pm.response.json();",
+                                    "    if (json.data && json.data.id) {",
+                                    "        pm.collectionVariables.set('product_id', json.data.id);",
+                                    "        console.log('product_id set to: ' + json.data.id);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"sku\": \"PROD-POSTMAN-001\",\n    \"name\": \"Mechanical Keyboard Pro\",\n    \"description\": \"A premium full-size mechanical keyboard with RGB lighting.\",\n    \"price\": 129.99,\n    \"stock_quantity\": 250,\n    \"low_stock_threshold\": 20,\n    \"status\": \"active\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products"]
+                        },
+                        "description": "Create a new product. The returned UUID is automatically saved to the `product_id` collection variable for use in subsequent requests."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update Product",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Mechanical Keyboard Pro v2\",\n    \"price\": 149.99,\n    \"low_stock_threshold\": 25,\n    \"status\": \"active\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/{{product_id}}",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "{{product_id}}"]
+                        },
+                        "description": "Partially or fully update a product. Only fields provided in the body are updated."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete Product (Soft Delete)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/{{product_id}}",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "{{product_id}}"]
+                        },
+                        "description": "Soft-deletes the product (sets deleted_at). Returns 204 No Content. The product is excluded from all subsequent API responses."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Stock Management",
+            "description": "Stock increment, decrement, and low-stock monitoring",
+            "item": [
+                {
+                    "name": "Increment Stock",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"type\": \"increment\",\n    \"quantity\": 50\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/{{product_id}}/stock",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "{{product_id}}", "stock"]
+                        },
+                        "description": "Atomically adds stock to the product. This operation is always safe."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Decrement Stock",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"type\": \"decrement\",\n    \"quantity\": 10\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/{{product_id}}/stock",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "{{product_id}}", "stock"]
+                        },
+                        "description": "Atomically removes stock from the product. Protected against negative stock — returns HTTP 400 if the quantity would exceed the current stock."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "List Low-Stock Products",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            { "key": "Accept", "value": "application/json" }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/low-stock?per_page=15&page=1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "low-stock"],
+                            "query": [
+                                { "key": "per_page", "value": "15" },
+                                { "key": "page",     "value": "1" }
+                            ]
+                        },
+                        "description": "Returns active products whose stock_quantity <= low_stock_threshold. Sorted by stock_quantity ascending."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Validation Error Examples",
+            "description": "Demonstration requests that intentionally trigger 422 validation errors",
+            "item": [
+                {
+                    "name": "Create Product — Missing SKU",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Keyboard Without SKU\",\n    \"price\": 49.99,\n    \"stock_quantity\": 10\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products"]
+                        },
+                        "description": "Expected: 422 Validation failed — errors.sku required"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create Product — Invalid Status",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"sku\": \"BAD-STATUS-001\",\n    \"name\": \"Bad Status Product\",\n    \"price\": 10.00,\n    \"stock_quantity\": 10,\n    \"status\": \"purple\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products"]
+                        },
+                        "description": "Expected: 422 Validation failed — errors.status invalid enum"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Decrement Below Zero",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            { "key": "Accept",       "value": "application/json" },
+                            { "key": "Content-Type", "value": "application/json" }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"type\": \"decrement\",\n    \"quantity\": 99999\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/v1/products/{{product_id}}/stock",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "v1", "products", "{{product_id}}", "stock"]
+                        },
+                        "description": "Expected: 400 Insufficient stock"
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}
